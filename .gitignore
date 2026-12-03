@@ -1,0 +1,23 @@
+# Sensitive data - never commit these
+.env*
+!.env.example
+rclone.conf
+vw-data/
+backups/
+uptime-kuma/
+ha-config/
+homepage/config/secrets.yaml
+homepage/config/logs/
+*.key
+*.p12
+*.pfx
+
+# Cloudflare tunnel credentials
+*.pem
+.cloudflared/
+*.json
+!.github/rulesets/*.json
+
+# Misc
+.DS_Store
+.playwright-mcp/

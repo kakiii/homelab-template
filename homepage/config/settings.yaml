@@ -1,0 +1,24 @@
+---
+title: Home Dashboard
+description: Home services, devices, and host status
+language: en
+theme: dark
+color: slate
+target: _self
+headerStyle: clean
+statusStyle: basic
+showStats: false
+fullWidth: true
+useEqualHeights: true
+disableCollapse: true
+disableIndexing: true
+hideVersion: true
+disableUpdateCheck: true
+
+layout:
+  Home:
+    style: row
+    columns: 3
+  System:
+    style: row
+    columns: 3

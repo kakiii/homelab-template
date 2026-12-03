@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+# Formats staged shell scripts with shfmt, then lints them with ShellCheck.
+# Lints staged Markdown with markdownlint-cli2.
+set -euo pipefail
+
+need() {
+  command -v "$1" >/dev/null || {
+    echo "pre-commit: $1 is not installed. Run: brew install $1" >&2
+    exit 1
+  }
+}
+
+staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
+
+# Refuse partially staged files: the hook formats and lints working-tree
+# copies, so staged and unstaged changes mixed in one file would silently
+# commit the unstaged hunks (shfmt -w + git add) or lint the wrong content.
+all_files=$(staged '*.sh' '.githooks/*' '*.md')
+if [ -n "$all_files" ]; then
+  partial=$(echo "$all_files" | xargs git diff --name-only --)
+  if [ -n "$partial" ]; then
+    echo "pre-commit: these files have both staged and unstaged changes;" >&2
+    echo "stage everything (git add) or stash the rest, then retry:" >&2
+    echo "$partial" >&2
+    exit 1
+  fi
+fi
+
+sh_files=$(staged '*.sh' '.githooks/*')
+if [ -n "$sh_files" ]; then
+  need shfmt
+  need shellcheck
+  echo "$sh_files" | xargs shfmt -w -i 2
+  echo "$sh_files" | xargs git add
+  echo "$sh_files" | xargs shellcheck
+fi
+
+md_files=$(staged '*.md')
+if [ -n "$md_files" ]; then
+  need markdownlint-cli2
+  echo "$md_files" | xargs markdownlint-cli2
+fi

@@ -1,0 +1,8 @@
+{
+  // MD013 (line length) off: AGENTS.md uses one-line paragraphs, tables run long.
+  "config": {
+    "MD013": false
+  },
+  // Local-only files.
+  "ignores": ["HANDOFF-*.md", "ha-config/**", "vw-data/**"]
+}

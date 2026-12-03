@@ -1,0 +1,293 @@
+/* Calm, centered TV layout with large remote-friendly focus targets.
+   Selectors target the Homepage v1.13 DOM: the content column is the
+   anonymous `#inner_wrapper > div` (no .container class), header islands
+   are the direct children of #widgets-wrap, and container state comes
+   from the .docker-status-* classes on the badge pill. */
+:root {
+  --tv-surface: rgb(15 27 48 / 88%);
+  --tv-surface-hover: rgb(24 45 74 / 98%);
+  --tv-text-muted: rgb(203 213 225 / 78%);
+  --tv-accent: rgb(56 189 248);
+  --tv-success: rgb(110 231 183);
+  --tv-warning: rgb(252 211 77);
+  --tv-danger: rgb(252 165 165);
+  --tv-content-width: min(94vw, 112rem);
+  --tv-section-gap: clamp(1rem, 1.5vw, 2rem);
+  --tv-card-height: clamp(8rem, 12vh, 11rem);
+}
+
+/* Scale every rem-based size with the viewport: readable on a phone,
+   proportionally larger on a 1080p or 4K TV. */
+html {
+  font-size: clamp(16px, 0.9vw, 34px);
+}
+
+body {
+  letter-spacing: 0.01em;
+}
+
+#page_wrapper {
+  background:
+    radial-gradient(circle at 50% -20%, rgb(37 99 235 / 13%), transparent 42%),
+    linear-gradient(180deg, #111c2e 0%, #0d1728 100%) !important;
+}
+
+/* Center the content column both ways; the margin:auto flex-item trick
+   stays scrollable when content is taller than the viewport. */
+#inner_wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+#inner_wrapper > div {
+  width: var(--tv-content-width) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto;
+  margin: auto !important;
+  padding: clamp(1.5rem, 4vh, 4rem) 0;
+}
+
+#footer {
+  display: none;
+}
+
+/* Split the header into two soft information islands instead of one frame. */
+#information-widgets {
+  width: 100%;
+  flex: 0 0 auto;
+  margin: 0 0 clamp(1.25rem, 3vh, 2.5rem) !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#widgets-wrap {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--tv-section-gap);
+}
+
+#widgets-wrap > * {
+  width: 100%;
+  min-height: clamp(5.5rem, 8vh, 7rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center !important;
+  column-gap: 1.5rem;
+  padding: clamp(0.9rem, 1.5vw, 1.35rem);
+  background: var(--tv-surface) !important;
+  border: 0 !important;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 18px 45px rgb(2 6 23 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 5%);
+}
+
+/* Keep both sections geometrically aligned, regardless of Homepage defaults. */
+#layout-groups {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--tv-section-gap);
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+#layout-groups > .services-group {
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
+  grid-column: auto / span 1 !important;
+  flex: none !important;
+  padding: 0 !important;
+}
+
+.service-group-name {
+  padding-left: 0.25rem;
+  font-size: 1.5rem !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.015em;
+  color: rgb(226 232 240 / 88%) !important;
+}
+
+.services-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+  gap: 0.85rem;
+  margin-top: 0.85rem !important;
+}
+
+.service {
+  height: 100%;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: var(--tv-card-height);
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 3%), transparent 42%),
+    var(--tv-surface) !important;
+  border: 0 !important;
+  border-radius: 1.25rem !important;
+  box-shadow:
+    0 18px 45px rgb(2 6 23 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 4%) !important;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms ease;
+}
+
+.service-title,
+.service-title-text {
+  width: 100%;
+  min-height: var(--tv-card-height);
+  align-items: center !important;
+}
+
+.service-title-text {
+  padding: 0.75rem clamp(6.5rem, 12vw, 8.5rem) 0.75rem clamp(1.15rem, 1.8vw, 1.75rem);
+}
+
+.service-icon {
+  width: 4rem !important;
+}
+
+.service-icon img {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+}
+
+.service-name {
+  padding-block: 0 !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35;
+}
+
+.service-description {
+  margin-top: 0.22rem;
+  font-size: 1rem !important;
+  line-height: 1.35;
+  color: var(--tv-text-muted) !important;
+}
+
+/* Center status vertically and make it a deliberate, readable badge whose
+   color follows the real container state instead of always showing green. */
+.service-tags {
+  top: 50% !important;
+  right: 1rem !important;
+  margin: 0 !important;
+  transform: translateY(-50%);
+}
+
+.service-tags .service-tag {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.service-tags .docker-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.68rem !important;
+  border-radius: 999px !important;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: rgb(148 163 184) !important;
+  background: rgb(148 163 184 / 12%) !important;
+}
+
+.service-tags .docker-status > div {
+  font-size: 0.74rem !important;
+  color: inherit !important;
+}
+
+.service-tags .docker-status::before {
+  width: 0.42rem;
+  height: 0.42rem;
+  background: currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.service-tags :is(.docker-status-running, .docker-status-healthy) {
+  color: var(--tv-success) !important;
+  background: rgb(16 185 129 / 12%) !important;
+}
+
+.service-tags :is(.docker-status-starting, .docker-status-partial, .docker-status-paused, .docker-status-unknown) {
+  color: var(--tv-warning) !important;
+  background: rgb(245 158 11 / 12%) !important;
+}
+
+.service-tags :is(.docker-status-unhealthy, .docker-status-exited, .docker-status-error) {
+  color: var(--tv-danger) !important;
+  background: rgb(244 63 94 / 14%) !important;
+}
+
+.service-card:hover,
+.service-card:focus-within {
+  background:
+    linear-gradient(135deg, rgb(56 189 248 / 7%), transparent 46%),
+    var(--tv-surface-hover) !important;
+  box-shadow:
+    0 22px 55px rgb(2 6 23 / 32%),
+    0 0 0 3px rgb(56 189 248 / 22%) !important;
+  transform: translateY(-2px);
+}
+
+a:focus-visible,
+button:focus-visible {
+  border-radius: 1rem;
+  outline: 4px solid var(--tv-accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  #layout-groups,
+  #widgets-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  #inner_wrapper > div {
+    padding: 1.25rem 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --tv-card-height: clamp(6.5rem, 10vh, 9rem);
+    --tv-section-gap: 0.85rem;
+  }
+
+  .service-title-text {
+    padding-right: 5.75rem;
+  }
+
+  .service-name {
+    font-size: 1.2rem !important;
+  }
+
+  .service-tags {
+    right: 0.75rem !important;
+  }
+
+  .service-tags .docker-status > div {
+    font-size: 0.66rem !important;
+  }
+}

@@ -1,0 +1,29 @@
+---
+- glances:
+    url: http://glances:61208
+    # Homepage wraps info widgets in <a href={href || url}>; the docker-internal
+    # url is unreachable from browsers, so neutralize the link.
+    href: "#"
+    version: 4
+    label: Host
+    cpu: true
+    mem: true
+    uptime: true
+    disk: /host
+    expanded: true
+
+- openmeteo:
+    label: "{{HOMEPAGE_VAR_WEATHER_LABEL}}"
+    latitude: "{{HOMEPAGE_VAR_WEATHER_LATITUDE}}"
+    longitude: "{{HOMEPAGE_VAR_WEATHER_LONGITUDE}}"
+    timezone: Etc/UTC
+    units: metric
+    cache: 10
+
+- datetime:
+    locale: en
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hourCycle: h23

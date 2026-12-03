@@ -1,0 +1,43 @@
+---
+- Home:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: http://{{HOMEPAGE_VAR_LAN_HOST}}:8123
+        description: Weather, devices, and home automation
+        server: local-docker
+        container: homeassistant
+
+    - Container Logs:
+        icon: dozzle.png
+        href: http://{{HOMEPAGE_VAR_LAN_HOST}}:8080
+        description: Running containers and live logs
+        server: local-docker
+        container: dozzle
+
+    - Vaultwarden:
+        icon: vaultwarden.png
+        href: "{{HOMEPAGE_VAR_VAULTWARDEN_URL}}"
+        description: Private password vault
+        server: local-docker
+        container: vaultwarden
+
+- System:
+    - Cloudflare Tunnel:
+        icon: cloudflare.png
+        description: Secure public entry for Vaultwarden
+        server: local-docker
+        container: cloudflare-tunnel
+
+    - Dashboard:
+        icon: homepage.png
+        href: http://{{HOMEPAGE_VAR_LAN_HOST}}:3000
+        description: This TV-friendly home screen
+        server: local-docker
+        container: homepage
+
+    - Host Monitor:
+        icon: glances.png
+        description: Host performance data collection
+        server: local-docker
+        container: glances
+

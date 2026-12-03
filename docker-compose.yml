@@ -1,0 +1,173 @@
+services:
+  vaultwarden:
+    # Keep migrations separate from image upgrades. Update this digest deliberately.
+    image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+    container_name: vaultwarden
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - SIGNUPS_ALLOWED=${SIGNUPS_ALLOWED:-false}
+      - DOMAIN=${DOMAIN:?set DOMAIN in .env}
+      - IP_HEADER=CF-Connecting-IP
+      - TUNNEL_TOKEN=
+      - PUSH_ENABLED=true
+      - PUSH_RELAY_URI=https://api.bitwarden.eu
+      - PUSH_IDENTITY_URI=https://identity.bitwarden.eu
+      - PUSH_INSTALLATION_ID=${PUSH_INSTALLATION_ID}
+      - PUSH_INSTALLATION_KEY=${PUSH_INSTALLATION_KEY}
+    volumes:
+      - ./vw-data:/data
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    container_name: cloudflare-tunnel
+    restart: always
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+      - TUNNEL_TRANSPORT_PROTOCOL=http2
+    command: tunnel --no-autoupdate run
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3@sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847
+    container_name: homeassistant
+    restart: always
+    # LAN-only by design: no tunnel ingress hostname for this service.
+    # Host networking is required for local device discovery (mDNS/SSDP);
+    # the UI is served on host port 8123.
+    network_mode: host
+    volumes:
+      - ./ha-config:/config
+      - /etc/localtime:/etc/localtime:ro
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  docker-socket-proxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
+    container_name: docker-socket-proxy
+    restart: always
+    environment:
+      - CONTAINERS=1
+      - EVENTS=1
+      - INFO=1
+      - PING=1
+      - VERSION=1
+      - POST=0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:2375/_ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker-socket-proxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    networks:
+      - docker-api
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  dozzle:
+    image: amir20/dozzle:v11.6.0@sha256:1c9b6b9f6b020482ad79059733b78105dd4e66e349fe451e00e140e20462fc8c
+    container_name: dozzle
+    restart: always
+    # LAN-only by design: no tunnel ingress hostname for this service.
+    environment:
+      - DOZZLE_NO_ANALYTICS=true
+      - DOZZLE_REMOTE_HOST=tcp://docker-socket-proxy:2375
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+    networks:
+      - default
+      - docker-api
+    ports:
+      - "8080:8080"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  glances:
+    image: nicolargo/glances:4.5.9-full@sha256:0b309652e8a4f2e827b823609044b9976b309765517760c0383d2e4f73f756c5
+    container_name: glances
+    restart: always
+    # Host PID visibility provides host-level CPU and memory metrics.
+    pid: host
+    environment:
+      - GLANCES_OPT=-w --disable-webui --disable-check-update -C /glances/conf/glances.conf
+      - DOCKER_HOST=tcp://docker-socket-proxy:2375
+    volumes:
+      # A narrow bind exposes host filesystem usage without exposing host files.
+      - ./glances:/host:ro
+      - /etc/os-release:/etc/os-release:ro
+      - ./glances/glances.conf:/glances/conf/glances.conf:ro
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+    networks:
+      - docker-api
+    expose:
+      - "61208"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e
+    container_name: homepage
+    restart: always
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS:-homelab.local:3000}
+      - HOMEPAGE_VAR_LAN_HOST=${HOMEPAGE_LAN_HOST:-homelab.local}
+      - HOMEPAGE_VAR_VAULTWARDEN_URL=${DOMAIN:?set DOMAIN in .env}
+      - HOMEPAGE_VAR_WEATHER_LABEL=${HOMEPAGE_WEATHER_LABEL:-Greenwich}
+      - HOMEPAGE_VAR_WEATHER_LATITUDE=${HOMEPAGE_WEATHER_LATITUDE:-51.4769}
+      - HOMEPAGE_VAR_WEATHER_LONGITUDE=${HOMEPAGE_WEATHER_LONGITUDE:-0.0005}
+    volumes:
+      - ./homepage/config:/app/config
+    networks:
+      - default
+      - docker-api
+    ports:
+      - "3000:3000"
+    depends_on:
+      docker-socket-proxy:
+        condition: service_healthy
+      glances:
+        condition: service_started
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # uptime-kuma:
+  #   image: louislam/uptime-kuma:<version>@sha256:<digest>
+  #   container_name: uptime-kuma
+  #   restart: always
+  #   volumes:
+  #     - ./uptime-kuma:/app/data
+
+networks:
+  docker-api:
+    # Only monitoring clients can reach the socket proxy. Never publish port 2375.
+    internal: true

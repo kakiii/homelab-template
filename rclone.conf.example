@@ -1,0 +1,18 @@
+[r2]
+type = s3
+provider = Cloudflare
+access_key_id = YOUR_KEY
+secret_access_key = YOUR_SECRET
+endpoint = https://ACCOUNT_ID.r2.cloudflarestorage.com
+acl = private
+no_check_bucket = true
+
+# Create this remote with `rclone config` so passwords are obscured correctly.
+# Keep the password and salt outside this server; both are needed to restore.
+[backup-crypt]
+type = crypt
+remote = r2:vaultwarden/encrypted-backups
+filename_encryption = standard
+directory_name_encryption = true
+password = YOUR_OBSCURED_PASSWORD
+password2 = YOUR_OBSCURED_SALT
