@@ -16,6 +16,9 @@ die() {
   exit 1
 }
 
+log "Checking repository invariants"
+bash scripts/check-invariants.sh
+
 log "Testing automatic deployment behavior"
 bash scripts/test-deploy.sh scripts/deploy.sh
 
@@ -37,6 +40,7 @@ else
     --volume "$DOCKER_ROOT_DIR:/mnt:ro" \
     koalaman/shellcheck:stable \
     /mnt/setup.sh /mnt/scripts/backup.sh /mnt/scripts/check.sh \
+    /mnt/scripts/check-invariants.sh \
     /mnt/scripts/configure-local-hostname.sh \
     /mnt/scripts/test-setup-sudo.sh /mnt/scripts/test-backup.sh \
     /mnt/scripts/test-socket-proxy.sh /mnt/.githooks/pre-commit
