@@ -56,7 +56,7 @@ services:
         max-file: "3"
 
   docker-socket-proxy:
-    image: ghcr.io/tecnativa/docker-socket-proxy:3.4@sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab
+    image: ghcr.io/tecnativa/docker-socket-proxy:3.4@sha256:176254e4ac5b6d95baa498748b832b7473708154724c5208fbb788efa38a5c28
     container_name: docker-socket-proxy
     restart: always
     environment:
