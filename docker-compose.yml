@@ -105,7 +105,7 @@ services:
         max-file: "3"
 
   glances:
-    image: nicolargo/glances:4.5.9-full@sha256:0b309652e8a4f2e827b823609044b9976b309765517760c0383d2e4f73f756c5
+    image: nicolargo/glances:5.0.0.1-full@sha256:ca038804eb2d1f11ae0205a86de38dcf605e0215aa65f98c803027068a3a0f84
     container_name: glances
     restart: always
     # Host PID visibility provides host-level CPU and memory metrics.
